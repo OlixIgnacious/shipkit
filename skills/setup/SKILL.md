@@ -5,7 +5,9 @@ description: Collect and test every account, key, certificate and service a ship
 
 # Set everything up once
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"` and `A` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/asc.py"`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"` and `A` for
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/asc.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused.
 
 1. Run `S check`, then `S needs --steps`. Never ask for something a check already found.
 2. **Show the whole list once**, grouped: already done; I'll do these; you need to do these. Put slow items first. The person

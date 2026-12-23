@@ -30,19 +30,27 @@ SWIFT_REDIRECT = re.compile(r"(?:>>?|\btee\b(?:\s+-a)?|\bsed\s+-i\b[^|;&]*?)\s*[
 OUTWARD = (
     (re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?tag\s+(?!-l\b|--list\b|-d\b|--delete\b|--points-at\b|--contains\b)[^\s|;&]"),
      "This creates a version tag. Pushing it starts a TestFlight build."),
-    (re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?push\b[^|;&]*(?:--tags|--follow-tags|\sv\d|refs/tags/)"),
-     "This pushes a version tag, which builds the app and uploads it to TestFlight."),
+    # A variable could hold a tag, so a push with one is asked about too.
+    (re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?push\b[^|;&]*(?:--tags|--follow-tags|\s['\"]?v\d|refs/tags/|\$)"),
+     "This may push a version tag, which builds the app and uploads it to TestFlight."),
     (re.compile(r"\baltool\b[^|;&]*--upload"), "This uploads a build to Apple."),
-    (re.compile(r"release\.sh\b[^|;&]*--upload"), "This builds the app and uploads it to TestFlight."),
-    (re.compile(r"\bgh\s+workflow\s+run\b[^|;&]*testflight"), "This starts a TestFlight build."),
-    (re.compile(r"\basc\.py['\"]?\s+(?:bundle-id|profile|listing)\b(?![^|;&]*--dry-run)"),
-     "This changes your Apple developer account."),
+    (re.compile(r"release\.sh\b[\s\S]*--upload"), "This builds the app and uploads it to TestFlight."),
+    (re.compile(r"\bgh\s+workflow\s+run\b"), "This starts a workflow on GitHub, which may send a build to TestFlight."),
     (re.compile(r"\bgh\s+repo\s+create\b"), "This creates a repository on GitHub."),
     (re.compile(r"\bgh\s+secret\s+set\b|setup-secrets\.sh\b"), "This stores a secret on GitHub."),
     (re.compile(r"\bwrangler\s+(?:deploy|publish)\b"), "This puts server code live on Cloudflare."),
 )
-GATE_CHANGE = re.compile(r"shipkit\.py['\"]?\s+gate\s+(?:pass|defer)\s+(research|mock|setup)\b")
-DEFER = re.compile(r"shipkit\.py['\"]?\s+defer\s+([\w-]+)")
+# Actions that shipkit.py and asc.py refuse unless this hook has asked (see "asking first" in shipkit.py).
+OWNED = re.compile(r"(?:shipkit|asc)\.py['\"]?\s+((?:gate\s+(?:pass|defer)\s+(?:research|setup|mock))|(?:defer\s+[\w-]+)"
+                   r"|(?:(?:bundle-id|profile|listing)\b(?!\s+--dry-run)))")
+QUESTIONS = {
+    "gate pass research": "Go ahead with this idea?",
+    "gate pass setup": "Is setup finished for this app?",
+    "gate pass mock": "Do you approve the mock-ups?",
+    "bundle-id": "Register this app's identifier in your Apple developer account?",
+    "profile": "Make a provisioning profile in your Apple developer account?",
+    "listing": "Send the listing text and review notes to App Store Connect? Nothing is submitted for review.",
+}
 
 # What code reveals about features. Each pattern is specific enough that a match nearly always means the feature is used.
 FEATURE_SIGNS = (
@@ -140,13 +148,11 @@ def pre_bash(event, root, state):
         gates = shipkit.open_gates(state)
         if gates:
             decide("deny", gate_message(gates))
-    gate = GATE_CHANGE.search(command)
-    if gate:
-        decide("ask", {"research": "Go ahead with this idea?", "mock": "Do you approve the mock-ups?",
-                       "setup": "Is setup finished for this app?"}[gate.group(1)])
-    deferred = DEFER.search(command)
-    if deferred:
-        decide("ask", "Put off '%s' on purpose?" % deferred.group(1))
+    actions = [" ".join(action.split()) for action in OWNED.findall(command)]
+    if actions:
+        for action in actions:
+            shipkit.leave_slip(root, action)
+        decide("ask", " ".join(QUESTIONS.get(action, "Put off '%s' on purpose?" % action.split()[-1]) for action in actions))
     for pattern, reason in OUTWARD:
         if pattern.search(command):
             decide("ask", reason)

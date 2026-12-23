@@ -5,7 +5,9 @@ description: Prepare and submit a shipkit app to App Review - listing text, scre
 
 # Submit to the App Store
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"` and `A` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/asc.py"`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"` and `A` for
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/asc.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused.
 
 1. `S ready submit`, then work through what is missing.
 2. **Listing:** fill in `docs/listing.md`. Describe only what the build does. No prices, no other platforms, no "best".

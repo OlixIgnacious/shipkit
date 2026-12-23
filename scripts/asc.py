@@ -188,6 +188,7 @@ def cmd_bundle_id(args):
     print("Bundle ID %s with: %s" % (app["bundleId"], ", ".join(name for name, _ in wanted) or "no extra capabilities"))
     if args.dry_run:
         return
+    shipkit.must_be_asked(root, "bundle-id", "asc.py")
     client = Client()
     bundle = find_bundle(client, app["bundleId"])
     if bundle:
@@ -226,6 +227,7 @@ def cmd_profile(args):
     print("App Store profile for %s (%s)" % (app["bundleId"], PROFILE_TYPE[app["platform"]]))
     if args.dry_run:
         return
+    shipkit.must_be_asked(root, "profile", "asc.py")
     client = Client()
     bundle = find_bundle(client, app["bundleId"])
     if not bundle:
@@ -298,6 +300,7 @@ def cmd_listing(args):
     print("%-17s %d characters" % ("review notes", len(notes)))
     if args.dry_run:
         return
+    shipkit.must_be_asked(root, "listing", "asc.py")
     client = Client()
     app = find_app(client, state)
     locale = app["attributes"]["primaryLocale"]

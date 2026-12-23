@@ -5,7 +5,8 @@ description: Show where a shipkit app stands, what is finished, what is missing 
 
 # Status
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused.
 
 1. Run `S check`, `S status` and `S needs`. If there is no project, say so and point to `/shipkit:start`.
 2. Answer in this order, briefly: the stage, what the person must do next (slow things first), what shipkit will do next.

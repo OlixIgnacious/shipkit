@@ -5,7 +5,8 @@ description: Research an app idea before building it. Finds competitors, prices,
 
 # Research the idea
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Read `shipkit.json` first.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused. Read `shipkit.json` first.
 
 1. Start two agents at the same time, giving each the idea, platform, price, audience and regions:
    - `market-researcher`: what exists, what it costs, what its users complain about, and name clashes.

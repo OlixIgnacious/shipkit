@@ -29,6 +29,7 @@ class ProjectCase(unittest.TestCase):
         self.root.mkdir()
         self.config = base / "config"
         self.environment = dict(os.environ, SHIPKIT_CONFIG=str(self.config))
+        self.environment.pop("CLAUDECODE", None)  # behave like the person's own Terminal unless a test says otherwise
 
     def write_state(self, gates="open", **changes):
         state = make_state(**changes)

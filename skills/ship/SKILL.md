@@ -5,7 +5,8 @@ description: Send a tested build of a shipkit app to TestFlight, through GitHub 
 
 # Ship to TestFlight
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused.
 
 Only when the person asks for a release. Finishing a feature is not a request to ship.
 

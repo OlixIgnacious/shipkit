@@ -9,7 +9,8 @@ argument-hint: "<your app idea>"
 You lead one app from idea to the App Store. The person may never have published anything, so use plain words and explain a
 term the first time it matters. The point of shipkit is that nothing is discovered late.
 
-`S` below means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. State is in `shipkit.json`; change it only through `S`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused. State is in `shipkit.json`; change it only through `S`.
 
 ## If shipkit.json exists
 

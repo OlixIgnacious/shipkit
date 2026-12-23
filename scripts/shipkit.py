@@ -7,6 +7,7 @@ every app (team, key ID, issuer ID) live in ~/.config/shipkit/account.json.
 import argparse
 import datetime
 import glob
+import hashlib
 import json
 import os
 import pathlib
@@ -15,6 +16,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATE = "shipkit.json"
@@ -113,6 +116,39 @@ def new_state(idea, name, platform, bundle_id, price, audience, eea, features, m
         "gates": {gate: {"state": "open"} for gate in GATES},
         "needs": {},
     }
+
+
+# ---------------------------------------------------------------- asking first
+
+# Some actions belong to the person. The pre-bash hook makes Claude Code ask, and leaves a slip naming the exact action. When
+# Claude runs this script, the action goes ahead only with that slip, so a command the hook failed to recognise (a
+# variable, a loop) is refused instead of slipping through. In your own Terminal no slip is needed.
+SLIP_LIFE = 3600
+
+
+def slip(root, action):
+    name = hashlib.sha256(("%s\n%s" % (root, action)).encode()).hexdigest()
+    return pathlib.Path(tempfile.gettempdir()) / ("shipkit-%d" % os.getuid()) / name
+
+
+def leave_slip(root, action):
+    path = slip(root, action)
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    path.touch()
+
+
+def must_be_asked(root, action, script="shipkit.py"):
+    if not os.environ.get("CLAUDECODE"):
+        return
+    path = slip(root, action)
+    try:
+        fresh = time.time() - path.stat().st_mtime < SLIP_LIFE
+        path.unlink()
+    except OSError:
+        fresh = False
+    if not fresh:
+        raise ShipkitError("The person has to be asked about '%s' first. Run it as one plain command with the full path, "
+                           "%s %s, without variables or loops." % (action, script, action))
 
 
 # ---------------------------------------------------------------- needs
@@ -500,6 +536,7 @@ def cmd_done(args):
 
 def cmd_defer(args):
     root, state = require()
+    must_be_asked(root, "defer " + args.need)
     mark(state, args.need, "deferred", args.reason)
     save(root, state)
     print("Deferred %s: %s" % (args.need, args.reason))
@@ -513,6 +550,8 @@ def cmd_gate(args):
             raise ShipkitError("Setup is not finished. Still open: %s" % ", ".join(need["id"] for need in left))
     if args.action == "defer" and not args.note:
         raise ShipkitError("Say why with --note, so the reason is not lost.")
+    if args.action != "reopen":
+        must_be_asked(root, "gate %s %s" % (args.action, args.gate))
     word = {"pass": "passed", "defer": "deferred", "reopen": "open"}[args.action]
     state["gates"][args.gate] = {"state": word, "note": args.note, "at": today()}
     save(root, state)

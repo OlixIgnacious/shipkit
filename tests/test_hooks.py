@@ -70,12 +70,31 @@ class PreBash(ProjectCase):
                     "gh workflow run testflight.yml", 'python3 "/p/asc.py" profile', "python3 asc.py listing",
                     "gh repo create x --public", "wrangler deploy", "scripts/setup-secrets.sh",
                     'python3 "/p/scripts/shipkit.py" gate pass research', "python3 shipkit.py gate defer mock --note x",
-                    "python3 shipkit.py defer icon --reason later"],
+                    "python3 shipkit.py defer icon --reason later", 'git push origin "$TAG"', "git push origin 'v1.0.0'",
+                    "for f in release.sh; do scripts/$f --upload; done"],
         }
         for decision, commands in expected.items():
             for command in commands:
                 with self.subTest(command=command):
                     self.assertEqual(self.bash(command), decision)
+
+    def test_gates_open_only_after_the_person_was_asked(self):
+        self.write_state()
+        self.environment["CLAUDECODE"] = "1"
+        script = ROOT / "scripts" / "shipkit.py"
+        # A live session got past the first version of the hook with exactly this.
+        disguised = 'S="%s"; for g in research mock; do python3 "$S" gate defer $g --note x; done' % script
+        self.bash(disguised)
+        subprocess.run(["bash", "-c", disguised], cwd=str(self.root), env=self.environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertEqual(shipkit.open_gates(shipkit.load(self.root)), list(shipkit.GATES))
+        self.assertIn("has to be asked", self.cli("gate", "pass", "research", code=1))
+
+        self.assertEqual(self.bash('python3 "%s" gate pass research' % script), "ask")
+        self.cli("gate", "pass", "mock", code=1)
+        self.cli("gate", "pass", "research")
+        self.cli("gate", "pass", "research", code=1)
+        self.cli("gate", "reopen", "research")
+        self.assertIn("has to be asked", self.cli("defer", "icon", "--reason", "x", code=1))
 
     def test_shell_cannot_write_code_past_the_gates(self):
         self.write_state()

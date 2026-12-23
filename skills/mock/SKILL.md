@@ -5,7 +5,8 @@ description: Design the main screens of a shipkit app as pictures the person can
 
 # Mock the app first
 
-`S` means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`.
+In this text `S` stands for `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/shipkit.py"`. Write the command out in full each
+time, one per call: with a shell variable or a loop, anything the person must approve is refused.
 
 1. Read `docs/research.md` and `shipkit.json`. Ask for one or two apps whose look they like. Learn from references; never copy
    artwork.

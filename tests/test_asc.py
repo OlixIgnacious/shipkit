@@ -56,6 +56,7 @@ class AscCase(ProjectCase):
             "HOME": str(home), "SHIPKIT_CONFIG": str(self.config), "SHIPKIT_TEST_API": "http://127.0.0.1:%d" % self.server.server_port})
         patch.start()
         self.addCleanup(patch.stop)
+        os.environ.pop("CLAUDECODE", None)
         self.config.mkdir()
         (self.config / "account.json").write_text(json.dumps({"teamId": "TEAM123456", "keyId": KEY_ID, "issuerId": "issuer"}))
         before = os.getcwd()
@@ -147,6 +148,13 @@ class Changes(AscCase):
         self.assertEqual([item["id"] for item in data["relationships"]["certificates"]["data"]], ["here"])
         path = shipkit.profile_path(state)
         self.assertEqual((path.read_bytes(), path.stat().st_mode & 0o777), (b"PROFILE", 0o600))
+
+    def test_claude_cannot_change_the_account_unasked(self):
+        self.write_state()
+        os.environ["CLAUDECODE"] = "1"
+        for command in ("bundle-id", "profile"):
+            self.assertIn("has to be asked", self.asc(command, code=1))
+        self.assertEqual(self.server.calls, [])
 
     def test_missing_app_record_says_what_to_do(self):
         self.write_state()
