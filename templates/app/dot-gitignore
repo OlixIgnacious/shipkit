@@ -1,0 +1,18 @@
+.DS_Store
+build/
+.build/
+DerivedData/
+*.xcodeproj
+App/__MODULE__/Info.plist
+App/__MODULE__/*.entitlements
+xcuserdata/
+.claude/settings.local.json
+.wrangler/
+node_modules/
+# Never commit signing material or keys
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
+.dev.vars

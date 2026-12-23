@@ -1,0 +1,4 @@
+:root { color-scheme: light dark; --text: #1a1c22; --quiet: #565b68; --page: #fbfbfd; --link: #1f4fc4; }
+@media (prefers-color-scheme: dark) { :root { --text: #eef0f5; --quiet: #a9afbe; --page: #14161b; --link: #8fb0ff; } }
+body { font: 17px/1.6 -apple-system, system-ui, sans-serif; color: var(--text); background: var(--page); max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; }
+h1 { line-height: 1.2; } a { color: var(--link); } footer, .quiet { color: var(--quiet); font-size: .9rem; } nav a { margin-right: 1rem; }

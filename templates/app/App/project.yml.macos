@@ -1,0 +1,77 @@
+# Generates __MODULE__.xcodeproj. Edit this file, never the project; run `xcodegen` in this folder afterwards.
+name: __MODULE__
+options:
+  bundleIdPrefix: __BUNDLE_PREFIX__
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    # The only place the version is written. scripts/release.sh sets the build number.
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_EMIT_LOC_STRINGS: YES
+    DEVELOPMENT_TEAM: "__TEAM_ID__"
+packages:
+  __MODULE__Kit:
+    path: __MODULE__Kit
+targets:
+  __MODULE__:
+    type: application
+    platform: macOS
+    sources: [__MODULE__]
+    dependencies:
+      - package: __MODULE__Kit
+    entitlements:
+      path: __MODULE__/__MODULE__.entitlements
+      properties:
+        # The Mac App Store requires the sandbox. Add an entitlement only when a feature needs it.
+        com.apple.security.app-sandbox: true
+    info:
+      path: __MODULE__/Info.plist
+      properties:
+        CFBundleDisplayName: "__APP_NAME__"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Choose the closest: https://developer.apple.com/documentation/bundleresources/information-property-list/lsapplicationcategorytype
+        LSApplicationCategoryType: public.app-category.productivity
+        # Right only while the app uses nothing beyond Apple's own encryption, such as HTTPS.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+      configs:
+        # Debug signs automatically. Release is signed by hand, with values passed in by scripts/release.sh, so that this
+        # Mac and GitHub do exactly the same thing.
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: $(SHIPKIT_IDENTITY)
+          PROVISIONING_PROFILE_SPECIFIER: $(SHIPKIT_PROFILE)
+  __MODULE__Tests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [__MODULE__Tests]
+    dependencies:
+      - target: __MODULE__
+      - package: __MODULE__Kit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  __MODULE__:
+    build:
+      targets:
+        __MODULE__: all
+        __MODULE__Tests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [__MODULE__Tests]
+    archive:
+      config: Release

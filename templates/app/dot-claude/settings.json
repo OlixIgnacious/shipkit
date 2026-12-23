@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(scripts/test.sh)",
+      "Bash(scripts/release.sh --check)",
+      "Bash(swift build:*)",
+      "Bash(swift test:*)",
+      "Bash(xcodegen:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run watch:*)"
+    ],
+    "deny": [
+      "Read(./**/.env)",
+      "Read(~/.appstoreconnect/**)",
+      "Read(//**/*.p8)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.mobileprovision)",
+      "Read(//**/*.provisionprofile)"
+    ]
+  }
+}

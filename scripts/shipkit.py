@@ -271,7 +271,7 @@ def check_github_repo(root, state):
     return ok, out if ok else "no remote yet"
 
 
-SECRET_NAMES = ("APPLE_CERT_P12", "APPLE_CERT_PASSWORD", "ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID", "APPLE_TEAM_ID")
+SECRET_NAMES = ("APPLE_CERT_P12", "APPLE_CERT_PASSWORD", "APPLE_PROFILE", "ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID")
 
 
 def check_release_secrets(root, state):
@@ -589,6 +589,9 @@ def cmd_site(args):
     root, state = require()
     written, kept = render(ROOT / "templates" / "site", pathlib.Path(args.dir), state)
     print("Wrote %d pages to %s%s." % (len(written), args.dir, "; kept: " + ", ".join(kept) if kept else ""))
+    told = [FEATURES[name] for name in state["features"]] + ["contacts " + host for host in state["hosts"]]
+    if told:
+        print("The privacy policy must cover: " + "; ".join(told))
 
 
 def cmd_facts(args):

@@ -1,0 +1,70 @@
+name: TestFlight
+
+# Pushing a tag such as v1.2.0 builds that version, signs it and uploads it to TestFlight. Sending it to App Review stays a
+# person's decision. The secrets come from scripts/setup-secrets.sh.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version and the secrets before building anything
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          READY: ${{ secrets.APPLE_CERT_P12 != '' && secrets.APPLE_CERT_PASSWORD != '' && secrets.APPLE_PROFILE != '' && secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+        run: |
+          [[ $READY == true ]] || { echo "::error::Signing secrets are missing. Run scripts/setup-secrets.sh on your Mac."; exit 1; }
+          version=$(sed -nE 's/^ *MARKETING_VERSION: *"?([0-9.]+)"?.*/\1/p' App/project.yml | head -1)
+          [[ -z $TAG || $TAG == "v$version" ]] || { echo "::error::Tag $TAG does not match version $version in App/project.yml."; exit 1; }
+
+      - run: brew install --quiet xcodegen
+      - run: scripts/test.sh
+
+      - name: Load the certificate, profile and key
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROFILE: ${{ secrets.APPLE_PROFILE }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          umask 077
+          keychain="$RUNNER_TEMP/signing.keychain-db"; password=$(uuidgen)
+          printf %s "$APPLE_CERT_P12" | base64 --decode >"$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          printf %s "$APPLE_PROFILE" | base64 --decode >"$RUNNER_TEMP/app.profile"
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" >~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Build, sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SHIPKIT_PROFILE_PATH: ${{ runner.temp }}/app.profile
+        run: scripts/release.sh --upload
+
+      - name: Remove the signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -rf ~/.appstoreconnect/private_keys "$RUNNER_TEMP/app.profile"
