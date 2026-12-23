@@ -165,10 +165,11 @@ def mark(state, need_id, status, note):
 
 # ---------------------------------------------------------------- checks
 
-def run(command, timeout=20):
-    """(succeeded, output). Never raises for a missing tool or a timeout."""
+def run(command, timeout=20, quiet=False):
+    """(succeeded, output). Never raises for a missing tool or a timeout. quiet drops warnings, for output to be parsed."""
     try:
-        done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+        done = subprocess.run(command, stdout=subprocess.PIPE, timeout=timeout,
+                              stderr=subprocess.DEVNULL if quiet else subprocess.STDOUT)
         return done.returncode == 0, done.stdout.decode("utf-8", "replace").strip()
     except (OSError, subprocess.TimeoutExpired) as error:
         return False, str(error)
@@ -185,7 +186,7 @@ def check_xcode(root, state):
         return False, "xcodebuild does not run: " + (out.splitlines() or ["not found"])[0]
     version = out.splitlines()[0]
     if state["app"]["platform"] == "ios":
-        ok, sdk = run(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"])
+        ok, sdk = run(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], quiet=True)
         if not ok:
             return False, version + " has no iPhone SDK"
         if int(sdk.split(".")[0]) < minimum_ios_sdk():
@@ -195,7 +196,7 @@ def check_xcode(root, state):
 
 
 def check_ios_simulator(root, state):
-    ok, out = run(["xcrun", "simctl", "list", "devices", "available", "-j"])
+    ok, out = run(["xcrun", "simctl", "list", "devices", "available", "-j"], quiet=True)
     try:
         names = [device["name"] for group in json.loads(out)["devices"].values() for device in group]
     except (ValueError, KeyError):
@@ -259,7 +260,7 @@ def check_profile(root, state):
     path = profile_path(state)
     if not path.is_file():
         return False, "not downloaded"
-    ok, out = run(["security", "cms", "-D", "-i", str(path)])
+    ok, out = run(["security", "cms", "-D", "-i", str(path)], quiet=True)
     match = re.search(r"<key>ExpirationDate</key>\s*<date>(\d{4}-\d{2}-\d{2})", out)
     if not ok or not match:
         return False, "the saved profile cannot be read"
