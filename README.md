@@ -35,10 +35,8 @@ serve an app offered in the EU, UK or Switzerland.
 
 ## Install
 
-From a copy of this folder:
-
 ```sh
-claude plugin marketplace add /path/to/shipkit
+claude plugin marketplace add OlixIgnacious/shipkit
 claude plugin install shipkit@shipkit
 ```
 
@@ -86,3 +84,7 @@ claude --plugin-dir .   # try it without installing
 | `skills/`, `agents/` | The stages, and the specialists they call |
 | `scripts/` | State and checks, hooks, App Store Connect. Python 3.9, standard library only. |
 | `templates/` | The app and its web pages |
+
+## License
+
+[MIT](LICENSE). The apps you make with shipkit are yours, under any license you like.

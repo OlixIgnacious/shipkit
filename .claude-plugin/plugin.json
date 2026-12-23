@@ -12,5 +12,7 @@
   ],
   "author": {
     "name": "olixstudios"
-  }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/OlixIgnacious/shipkit"
 }
