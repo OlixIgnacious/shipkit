@@ -1,0 +1,12 @@
+{
+  "name": "shipkit",
+  "description": "shipkit: from an app idea to the App Store",
+  "owner": { "name": "olixstudios" },
+  "plugins": [
+    {
+      "name": "shipkit",
+      "source": "./",
+      "description": "From an app idea to the App Store, with everything it needs collected at the start."
+    }
+  ]
+}

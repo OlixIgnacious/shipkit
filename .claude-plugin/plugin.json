@@ -1,0 +1,16 @@
+{
+  "name": "shipkit",
+  "version": "0.1.0",
+  "description": "From an app idea to the App Store: research, mocks, every account and certificate collected up front, a tested iPhone or Mac app, and a pipeline to TestFlight.",
+  "keywords": [
+    "ios",
+    "macos",
+    "app-store",
+    "swiftui",
+    "testflight",
+    "indie"
+  ],
+  "author": {
+    "name": "olixstudios"
+  }
+}

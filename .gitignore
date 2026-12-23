@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.trial/
+# Never commit signing material
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
