@@ -63,7 +63,8 @@ Its guard rails catch mistakes such as committing a key. They are not a security
 
 | Part | State |
 |---|---|
-| Needs list, guard rails, App Store Connect client | Automated tests; the client only against a stand-in for Apple |
+| Needs list, guard rails | Automated tests |
+| App Store Connect client | Reading works against a real account. Making changes is tested only against a stand-in for Apple. |
 | Mac template | Builds, passes its tests and makes a release archive |
 | iPhone template | Builds and makes a release archive; its app tests have not run on a simulator yet |
 | Signing, GitHub workflows, TestFlight upload | **Not yet run for real** |
