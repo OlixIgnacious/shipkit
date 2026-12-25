@@ -46,7 +46,11 @@ security cms -D -i "$profile" >"$plist" 2>/dev/null || fail "the provisioning pr
 uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$plist")
 team=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$plist")
 [[ $platform == ios ]] && extension=mobileprovision || extension=provisionprofile
-for folder in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+folders=("$HOME/Library/MobileDevice/Provisioning Profiles")
+# While Xcode is open it deletes a profile it did not download from its own folder within a second, sometimes in the middle of the
+# build. The build also looks in the older folder, which Xcode leaves alone.
+pgrep -x Xcode >/dev/null || folders+=("$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles")
+for folder in "${folders[@]}"; do
   mkdir -p "$folder"
   # Written with cat, not cp: a downloaded file's quarantine flag would make Apple reject the upload (ITMS-91109).
   cat "$profile" >"$folder/$uuid.$extension"

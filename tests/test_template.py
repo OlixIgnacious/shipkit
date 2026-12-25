@@ -64,6 +64,23 @@ class Rendering(ProjectCase):
         phone, _, _ = self.render("ios")
         self.assertNotEqual(subprocess.run([str(phone / "scripts/icon.sh"), str(art)], stderr=subprocess.DEVNULL).returncode, 0)
 
+    def test_release_keeps_out_of_the_folder_an_open_xcode_empties(self):
+        target, _, _ = self.render("macos")
+        script = (target / "scripts/release.sh").read_text()
+        start = script.index("folders=(")
+        lines = script[start:script.index("\ndone\n", start) + 6]
+        profile = self.file("p.profile", "profile")
+        for xcode_open, expected in ((True, 1), (False, 2)):
+            home, tools = self.root / ("home%d" % expected), self.root / ("bin%d" % expected)
+            tools.mkdir()
+            (tools / "pgrep").write_text("#!/bin/bash\nexit %d\n" % (0 if xcode_open else 1))
+            (tools / "pgrep").chmod(0o755)
+            subprocess.run(["/bin/bash", "-euo", "pipefail", "-c", lines], check=True, env={
+                "HOME": str(home), "PATH": "%s:/usr/bin:/bin" % tools, "profile": str(profile), "uuid": "U", "extension": "provisionprofile"})
+            found = [path.relative_to(home).parts[1] for path in home.rglob("U.provisionprofile")]
+            self.assertEqual(len(found), expected)
+            self.assertIn("MobileDevice", found)
+
     def test_site_says_what_the_policy_must_cover(self):
         self.write_state(features=["ai-gemini"])
         self.assertIn("Google Gemini", self.cli("site", "site"))
